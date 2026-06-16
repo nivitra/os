@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OS Lab - C Programs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #161b22;
+  --surface2: #1c2230;
+  --border: #30363d;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --faint: #484f58;
+  --accent: #58a6ff;
+  --accent-dim: #1f3a5c;
+  --green: #3fb950;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --radius: 6px;
+  --sidebar-w: 240px;
+}
+[data-theme="light"] {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --surface2: #f0f2f5;
+  --border: #d0d7de;
+  --text: #1f2328;
+  --muted: #57606a;
+  --faint: #afb8c1;
+  --accent: #0969da;
+  --accent-dim: #dbeafe;
+  --green: #1a7f37;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:15px;scroll-behavior:smooth;}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+button{cursor:pointer;border:none;background:none;font:inherit;color:inherit;}
+input{font:inherit;color:inherit;}
+
+/* LAYOUT */
+.app{display:flex;flex:1;overflow:hidden;height:100vh;}
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+
+/* TOPBAR */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.topbar .logo{font-family:var(--font-mono);font-weight:600;font-size:0.9rem;color:var(--accent);white-space:nowrap;}
+.search-wrap{flex:1;position:relative;max-width:400px;}
+.search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);width:15px;height:15px;pointer-events:none;}
+#search{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:7px 12px 7px 32px;font-size:0.85rem;color:var(--text);outline:none;transition:border-color 0.15s;}
+#search:focus{border-color:var(--accent);}
+#search::placeholder{color:var(--muted);}
+.theme-btn{padding:7px;border-radius:var(--radius);color:var(--muted);transition:color 0.15s,background 0.15s;}
+.theme-btn:hover{color:var(--text);background:var(--surface2);}
+.prog-count{font-size:0.75rem;color:var(--muted);white-space:nowrap;}
+
+/* SIDEBAR CONTENT */
+.sidebar-inner{overflow-y:auto;flex:1;padding:8px 0;}
+.sidebar-inner::-webkit-scrollbar{width:4px;}
+.sidebar-inner::-webkit-scrollbar-track{background:transparent;}
+.sidebar-inner::-webkit-scrollbar-thumb{background:var(--faint);border-radius:4px;}
+.cat-group{margin-bottom:4px;}
+.cat-label{font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);padding:8px 16px 4px;}
+.prog-btn{display:block;width:100%;text-align:left;padding:6px 16px 6px 20px;font-size:0.82rem;color:var(--muted);border-radius:0;transition:color 0.12s,background 0.12s;line-height:1.4;}
+.prog-btn:hover{color:var(--text);background:var(--surface2);}
+.prog-btn.active{color:var(--accent);background:var(--accent-dim);font-weight:500;}
+.prog-btn.hidden{display:none;}
+
+/* CODE AREA */
+.code-area{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.prog-header{padding:14px 20px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.prog-header-left .prog-title{font-size:1rem;font-weight:600;margin-bottom:3px;}
+.prog-header-left .prog-desc{font-size:0.8rem;color:var(--muted);}
+.header-actions{display:flex;gap:8px;flex-shrink:0;}
+.copy-btn{display:flex;align-items:center;gap:6px;background:var(--accent);color:#fff;padding:7px 14px;border-radius:var(--radius);font-size:0.8rem;font-weight:500;transition:opacity 0.15s;}
+.copy-btn:hover{opacity:0.85;}
+.copy-btn.copied{background:var(--green);}
+.copy-btn svg{width:14px;height:14px;}
+
+.code-wrapper{flex:1;overflow:auto;position:relative;}
+.code-wrapper::-webkit-scrollbar{width:6px;height:6px;}
+.code-wrapper::-webkit-scrollbar-track{background:transparent;}
+.code-wrapper::-webkit-scrollbar-thumb{background:var(--faint);border-radius:4px;}
+pre{margin:0;padding:20px;font-family:var(--font-mono);font-size:0.82rem;line-height:1.65;color:var(--text);min-height:100%;}
+pre code{display:block;white-space:pre;}
+
+/* Syntax highlighting */
+.kw{color:#ff7b72;}
+.ty{color:#ffa657;}
+.cm{color:var(--muted);font-style:italic;}
+.st{color:#a5d6ff;}
+.nm{color:#79c0ff;}
+.fn{color:#d2a8ff;}
+.pp{color:#ffa657;}
+
+/* EMPTY STATE */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--muted);gap:12px;padding:40px;text-align:center;}
+.empty-state .es-icon{font-size:2.5rem;opacity:0.4;}
+.empty-state h3{font-size:0.95rem;color:var(--text);}
+.empty-state p{font-size:0.82rem;max-width:260px;line-height:1.6;}
+
+/* NO RESULTS */
+.no-results{padding:24px 16px;text-align:center;color:var(--muted);font-size:0.82rem;display:none;}
+
+/* LINE NUMBERS */
+.line-num{color:var(--faint);user-select:none;display:inline-block;min-width:2.5em;text-align:right;margin-right:1em;font-size:0.75rem;}
+
+/* Mobile */
+@media (max-width:640px){
+  .sidebar{width:200px;min-width:200px;}
+  pre{font-size:0.75rem;padding:14px;}
+  .prog-title{font-size:0.9rem;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-inner" id="sidebarInner">
+      <div class="cat-group">
+<div class="cat-label">⚙️ CPU Scheduling</div>
+<button class="prog-btn" data-key="cpu-fcfs" onclick="selectProgram('cpu-fcfs')">FCFS</button>
+<button class="prog-btn" data-key="cpu-sjf" onclick="selectProgram('cpu-sjf')">SJF</button>
+<button class="prog-btn" data-key="cpu-rr" onclick="selectProgram('cpu-rr')">Round Robin</button>
+<button class="prog-btn" data-key="cpu-priority" onclick="selectProgram('cpu-priority')">Priority</button>
+</div>
+<div class="cat-group">
+<div class="cat-label">📂 I/O System Calls</div>
+<button class="prog-btn" data-key="io-syscalls" onclick="selectProgram('io-syscalls')">I/O System Calls</button>
+</div>
+<div class="cat-group">
+<div class="cat-label">🔒 Deadlock Avoidance</div>
+<button class="prog-btn" data-key="bankers" onclick="selectProgram('bankers')">Banker's Algorithm</button>
+</div>
+<div class="cat-group">
+<div class="cat-label">🔄 Semaphores</div>
+<button class="prog-btn" data-key="producer-consumer" onclick="selectProgram('producer-consumer')">Producer-Consumer Problem</button>
+</div>
+<div class="cat-group">
+<div class="cat-label">🔗 IPC Mechanisms</div>
+<button class="prog-btn" data-key="ipc-pipes" onclick="selectProgram('ipc-pipes')">Pipes</button>
+<button class="prog-btn" data-key="ipc-fifo" onclick="selectProgram('ipc-fifo')">FIFOs</button>
+<button class="prog-btn" data-key="ipc-msgqueue" onclick="selectProgram('ipc-msgqueue')">Message Queues</button>
+<button class="prog-btn" data-key="ipc-shmem" onclick="selectProgram('ipc-shmem')">Shared Memory</button>
+</div>
+<div class="cat-group">
+<div class="cat-label">🧠 Memory Management</div>
+<button class="prog-btn" data-key="memory-paging" onclick="selectProgram('memory-paging')">Paging</button>
+<button class="prog-btn" data-key="memory-segmentation" onclick="selectProgram('memory-segmentation')">Segmentation</button>
+</div>
+<div class="cat-group">
+<div class="cat-label">📄 Page Replacement</div>
+<button class="prog-btn" data-key="page-fcfs" onclick="selectProgram('page-fcfs')">FCFS</button>
+<button class="prog-btn" data-key="page-lru" onclick="selectProgram('page-lru')">LRU</button>
+<button class="prog-btn" data-key="page-optimal" onclick="selectProgram('page-optimal')">Optimal</button>
+</div>
+
+      <div class="no-results" id="noResults">No programs found</div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <span class="logo">&lt;OS Lab /&gt;</span>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="search" placeholder="Search programs..." autocomplete="off" oninput="handleSearch(this.value)">
+      </div>
+      <span class="prog-count" id="progCount">16 programs</span>
+      <button class="theme-btn" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme" id="themeBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+
+    <!-- CODE AREA -->
+    <div class="code-area" id="codeArea">
+      <div class="empty-state" id="emptyState">
+        <div class="es-icon">🖥️</div>
+        <h3>OS Lab — C Programs</h3>
+        <p>Select a program from the sidebar or use the search bar to find a specific topic.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PROGRAMS = {
+  "cpu-fcfs": {
+    "title": "CPU Scheduling - FCFS",
+    "category": "CPU Scheduling",
+    "desc": "First Come First Serve (non-preemptive)",
+    "code": "#include <stdio.h>\n\nstruct Process {\n    int pid, bt, at, wt, tat;\n};\n\nvoid fcfs(struct Process p[], int n) {\n    // Sort by arrival time\n    for (int i = 0; i < n-1; i++)\n        for (int j = 0; j < n-i-1; j++)\n            if (p[j].at > p[j+1].at) {\n                struct Process t = p[j]; p[j] = p[j+1]; p[j+1] = t;\n            }\n\n    p[0].wt = 0;\n    for (int i = 1; i < n; i++)\n        p[i].wt = p[i-1].wt + p[i-1].bt;\n    for (int i = 0; i < n; i++)\n        p[i].tat = p[i].wt + p[i].bt;\n\n    printf(\"PID\\tAT\\tBT\\tWT\\tTAT\\n\");\n    float twt = 0, ttat = 0;\n    for (int i = 0; i < n; i++) {\n        printf(\"%d\\t%d\\t%d\\t%d\\t%d\\n\", p[i].pid, p[i].at, p[i].bt, p[i].wt, p[i].tat);\n        twt += p[i].wt; ttat += p[i].tat;\n    }\n    printf(\"Average WT: %.2f\\nAverage TAT: %.2f\\n\", twt/n, ttat/n);\n}\n\nint main() {\n    int n;\n    printf(\"Enter number of processes: \");\n    scanf(\"%d\", &n);\n    struct Process p[n];\n    for (int i = 0; i < n; i++) {\n        p[i].pid = i+1;\n        printf(\"Enter AT and BT for P%d: \", i+1);\n        scanf(\"%d %d\", &p[i].at, &p[i].bt);\n    }\n    fcfs(p, n);\n    return 0;\n}"
+  },
+  "cpu-sjf": {
+    "title": "CPU Scheduling - SJF",
+    "category": "CPU Scheduling",
+    "desc": "Shortest Job First (non-preemptive)",
+    "code": "#include <stdio.h>\n\nstruct Process {\n    int pid, bt, at, wt, tat, done;\n};\n\nvoid sjf(struct Process p[], int n) {\n    int completed = 0, t = 0, min_bt, idx;\n    float twt = 0, ttat = 0;\n\n    for (int i = 0; i < n; i++) p[i].done = 0;\n\n    printf(\"PID\\tAT\\tBT\\tWT\\tTAT\\n\");\n    while (completed < n) {\n        min_bt = 9999; idx = -1;\n        for (int i = 0; i < n; i++) {\n            if (!p[i].done && p[i].at <= t && p[i].bt < min_bt) {\n                min_bt = p[i].bt; idx = i;\n            }\n        }\n        if (idx == -1) { t++; continue; }\n        p[idx].wt = t - p[idx].at;\n        p[idx].tat = p[idx].wt + p[idx].bt;\n        t += p[idx].bt;\n        p[idx].done = 1;\n        twt += p[idx].wt; ttat += p[idx].tat;\n        printf(\"%d\\t%d\\t%d\\t%d\\t%d\\n\", p[idx].pid, p[idx].at, p[idx].bt, p[idx].wt, p[idx].tat);\n        completed++;\n    }\n    printf(\"Average WT: %.2f\\nAverage TAT: %.2f\\n\", twt/n, ttat/n);\n}\n\nint main() {\n    int n;\n    printf(\"Enter number of processes: \");\n    scanf(\"%d\", &n);\n    struct Process p[n];\n    for (int i = 0; i < n; i++) {\n        p[i].pid = i+1;\n        printf(\"Enter AT and BT for P%d: \", i+1);\n        scanf(\"%d %d\", &p[i].at, &p[i].bt);\n    }\n    sjf(p, n);\n    return 0;\n}"
+  },
+  "cpu-rr": {
+    "title": "CPU Scheduling - Round Robin",
+    "category": "CPU Scheduling",
+    "desc": "Round Robin with time quantum",
+    "code": "#include <stdio.h>\n\nvoid roundRobin(int pid[], int bt[], int n, int q) {\n    int rem[n], wt[n], tat[n], t = 0;\n    float twt = 0, ttat = 0;\n\n    for (int i = 0; i < n; i++) { rem[i] = bt[i]; wt[i] = 0; }\n\n    while (1) {\n        int done = 1;\n        for (int i = 0; i < n; i++) {\n            if (rem[i] > 0) {\n                done = 0;\n                if (rem[i] > q) { t += q; rem[i] -= q; }\n                else { t += rem[i]; wt[i] = t - bt[i]; rem[i] = 0; }\n            }\n        }\n        if (done) break;\n    }\n\n    printf(\"PID\\tBT\\tWT\\tTAT\\n\");\n    for (int i = 0; i < n; i++) {\n        tat[i] = bt[i] + wt[i];\n        twt += wt[i]; ttat += tat[i];\n        printf(\"%d\\t%d\\t%d\\t%d\\n\", pid[i], bt[i], wt[i], tat[i]);\n    }\n    printf(\"Average WT: %.2f\\nAverage TAT: %.2f\\n\", twt/n, ttat/n);\n}\n\nint main() {\n    int n, q;\n    printf(\"Enter number of processes: \");\n    scanf(\"%d\", &n);\n    int pid[n], bt[n];\n    for (int i = 0; i < n; i++) {\n        pid[i] = i+1;\n        printf(\"Enter BT for P%d: \", i+1);\n        scanf(\"%d\", &bt[i]);\n    }\n    printf(\"Enter time quantum: \");\n    scanf(\"%d\", &q);\n    roundRobin(pid, bt, n, q);\n    return 0;\n}"
+  },
+  "cpu-priority": {
+    "title": "CPU Scheduling - Priority",
+    "category": "CPU Scheduling",
+    "desc": "Priority Scheduling (non-preemptive, lower value = higher priority)",
+    "code": "#include <stdio.h>\n\nstruct Process {\n    int pid, bt, priority, wt, tat;\n};\n\nvoid priorityScheduling(struct Process p[], int n) {\n    // Sort by priority (lower value = higher priority)\n    for (int i = 0; i < n-1; i++)\n        for (int j = 0; j < n-i-1; j++)\n            if (p[j].priority > p[j+1].priority) {\n                struct Process t = p[j]; p[j] = p[j+1]; p[j+1] = t;\n            }\n\n    p[0].wt = 0;\n    for (int i = 1; i < n; i++)\n        p[i].wt = p[i-1].wt + p[i-1].bt;\n    for (int i = 0; i < n; i++)\n        p[i].tat = p[i].wt + p[i].bt;\n\n    printf(\"PID\\tBT\\tPriority\\tWT\\tTAT\\n\");\n    float twt = 0, ttat = 0;\n    for (int i = 0; i < n; i++) {\n        printf(\"%d\\t%d\\t%d\\t\\t%d\\t%d\\n\", p[i].pid, p[i].bt, p[i].priority, p[i].wt, p[i].tat);\n        twt += p[i].wt; ttat += p[i].tat;\n    }\n    printf(\"Average WT: %.2f\\nAverage TAT: %.2f\\n\", twt/n, ttat/n);\n}\n\nint main() {\n    int n;\n    printf(\"Enter number of processes: \");\n    scanf(\"%d\", &n);\n    struct Process p[n];\n    for (int i = 0; i < n; i++) {\n        p[i].pid = i+1;\n        printf(\"Enter BT and Priority for P%d: \", i+1);\n        scanf(\"%d %d\", &p[i].bt, &p[i].priority);\n    }\n    priorityScheduling(p, n);\n    return 0;\n}"
+  },
+  "io-syscalls": {
+    "title": "I/O System Calls",
+    "category": "I/O System Calls",
+    "desc": "open, read, write, close, fcntl, seek, stat, opendir, readdir",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <fcntl.h>\n#include <unistd.h>\n#include <sys/stat.h>\n#include <dirent.h>\n#include <string.h>\n\nvoid demo_file_ops() {\n    int fd;\n    char buf[100];\n    ssize_t bytes;\n\n    // open and write\n    fd = open(\"test.txt\", O_CREAT | O_WRONLY | O_TRUNC, 0644);\n    if (fd < 0) { perror(\"open\"); return; }\n    write(fd, \"Hello, UNIX I/O!\\n\", 17);\n    close(fd);\n    printf(\"File written.\\n\");\n\n    // open and read\n    fd = open(\"test.txt\", O_RDONLY);\n    if (fd < 0) { perror(\"open\"); return; }\n    bytes = read(fd, buf, sizeof(buf)-1);\n    buf[bytes] = '\\0';\n    printf(\"Read: %s\", buf);\n\n    // lseek\n    lseek(fd, 0, SEEK_SET);\n    bytes = read(fd, buf, 5);\n    buf[bytes] = '\\0';\n    printf(\"After seek (first 5): %s\\n\", buf);\n\n    // fcntl - get file flags\n    int flags = fcntl(fd, F_GETFL);\n    printf(\"File flags: %d\\n\", flags);\n    close(fd);\n}\n\nvoid demo_stat() {\n    struct stat st;\n    if (stat(\"test.txt\", &st) == 0) {\n        printf(\"\\n--- stat(test.txt) ---\\n\");\n        printf(\"Size: %ld bytes\\n\", st.st_size);\n        printf(\"Permissions: %o\\n\", st.st_mode & 0777);\n        printf(\"Inode: %lu\\n\", st.st_ino);\n    }\n}\n\nvoid demo_dir() {\n    DIR *dir = opendir(\".\");\n    struct dirent *entry;\n    printf(\"\\n--- Current directory ---\\n\");\n    if (dir) {\n        while ((entry = readdir(dir)) != NULL) {\n            if (entry->d_name[0] != '.')\n                printf(\"  %s\\n\", entry->d_name);\n        }\n        closedir(dir);\n    }\n}\n\nint main() {\n    printf(\"=== UNIX I/O System Calls Demo ===\\n\\n\");\n    demo_file_ops();\n    demo_stat();\n    demo_dir();\n    return 0;\n}"
+  },
+  "bankers": {
+    "title": "Banker's Algorithm",
+    "category": "Deadlock Avoidance",
+    "desc": "Deadlock Avoidance and Prevention using Banker's Algorithm",
+    "code": "#include <stdio.h>\n\n#define MAX_P 10\n#define MAX_R 10\n\nint n, r;\nint alloc[MAX_P][MAX_R], maxm[MAX_P][MAX_R];\nint need[MAX_P][MAX_R], avail[MAX_R];\n\nvoid calculateNeed() {\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < r; j++)\n            need[i][j] = maxm[i][j] - alloc[i][j];\n}\n\nint isSafe() {\n    int work[MAX_R], finish[MAX_P] = {0};\n    int safeSeq[MAX_P], count = 0;\n\n    for (int i = 0; i < r; i++) work[i] = avail[i];\n\n    while (count < n) {\n        int found = 0;\n        for (int p = 0; p < n; p++) {\n            if (!finish[p]) {\n                int ok = 1;\n                for (int j = 0; j < r; j++)\n                    if (need[p][j] > work[j]) { ok = 0; break; }\n                if (ok) {\n                    for (int j = 0; j < r; j++) work[j] += alloc[p][j];\n                    safeSeq[count++] = p;\n                    finish[p] = 1;\n                    found = 1;\n                }\n            }\n        }\n        if (!found) {\n            printf(\"System is NOT in a safe state (Deadlock possible)!\\n\");\n            return 0;\n        }\n    }\n\n    printf(\"System is in SAFE state.\\nSafe sequence: \");\n    for (int i = 0; i < n; i++) printf(\"P%d%s\", safeSeq[i], i<n-1?\" -> \":\"\\n\");\n    return 1;\n}\n\nint requestResource(int pid, int req[]) {\n    for (int j = 0; j < r; j++)\n        if (req[j] > need[pid][j]) { printf(\"Error: Request exceeds maximum claim!\\n\"); return 0; }\n    for (int j = 0; j < r; j++)\n        if (req[j] > avail[j]) { printf(\"Process P%d must wait (resources unavailable).\\n\", pid); return 0; }\n\n    // Tentatively allocate\n    for (int j = 0; j < r; j++) {\n        avail[j] -= req[j];\n        alloc[pid][j] += req[j];\n        need[pid][j] -= req[j];\n    }\n\n    if (!isSafe()) {\n        // Rollback\n        for (int j = 0; j < r; j++) {\n            avail[j] += req[j];\n            alloc[pid][j] -= req[j];\n            need[pid][j] += req[j];\n        }\n        printf(\"Request denied (would cause unsafe state).\\n\");\n        return 0;\n    }\n    printf(\"Request granted!\\n\");\n    return 1;\n}\n\nint main() {\n    printf(\"Enter number of processes and resources: \");\n    scanf(\"%d %d\", &n, &r);\n\n    printf(\"Enter Allocation matrix (%d x %d):\\n\", n, r);\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < r; j++) scanf(\"%d\", &alloc[i][j]);\n\n    printf(\"Enter Max matrix (%d x %d):\\n\", n, r);\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < r; j++) scanf(\"%d\", &maxm[i][j]);\n\n    printf(\"Enter Available resources (%d): \", r);\n    for (int j = 0; j < r; j++) scanf(\"%d\", &avail[j]);\n\n    calculateNeed();\n\n    printf(\"\\n--- Initial Safety Check ---\\n\");\n    isSafe();\n\n    printf(\"\\nEnter process ID for resource request (-1 to skip): \");\n    int pid; scanf(\"%d\", &pid);\n    if (pid >= 0) {\n        int req[MAX_R];\n        printf(\"Enter request vector (%d): \", r);\n        for (int j = 0; j < r; j++) scanf(\"%d\", &req[j]);\n        requestResource(pid, req);\n    }\n    return 0;\n}"
+  },
+  "producer-consumer": {
+    "title": "Producer-Consumer Problem",
+    "category": "Semaphores",
+    "desc": "Using POSIX semaphores and UNIX/Linux system calls",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <pthread.h>\n#include <semaphore.h>\n#include <unistd.h>\n\n#define BUFFER_SIZE 5\n#define NUM_ITEMS   10\n\nint buffer[BUFFER_SIZE];\nint in = 0, out = 0;\n\nsem_t empty_sem;   // counts empty slots\nsem_t full_sem;    // counts filled slots\nsem_t mutex_sem;   // mutual exclusion\n\nvoid *producer(void *arg) {\n    for (int i = 1; i <= NUM_ITEMS; i++) {\n        sleep(rand() % 2);          // simulate production time\n        int item = rand() % 100;\n\n        sem_wait(&empty_sem);       // wait for empty slot\n        sem_wait(&mutex_sem);       // enter critical section\n\n        buffer[in] = item;\n        printf(\"Producer: item %d inserted at [%d]\\n\", item, in);\n        in = (in + 1) % BUFFER_SIZE;\n\n        sem_post(&mutex_sem);       // leave critical section\n        sem_post(&full_sem);        // signal full slot\n    }\n    return NULL;\n}\n\nvoid *consumer(void *arg) {\n    for (int i = 1; i <= NUM_ITEMS; i++) {\n        sleep(rand() % 3);          // simulate consumption time\n\n        sem_wait(&full_sem);        // wait for full slot\n        sem_wait(&mutex_sem);       // enter critical section\n\n        int item = buffer[out];\n        printf(\"Consumer: item %d removed from [%d]\\n\", item, out);\n        out = (out + 1) % BUFFER_SIZE;\n\n        sem_post(&mutex_sem);       // leave critical section\n        sem_post(&empty_sem);       // signal empty slot\n    }\n    return NULL;\n}\n\nint main() {\n    pthread_t prod_tid, cons_tid;\n\n    sem_init(&empty_sem, 0, BUFFER_SIZE);\n    sem_init(&full_sem,  0, 0);\n    sem_init(&mutex_sem, 0, 1);\n\n    pthread_create(&prod_tid, NULL, producer, NULL);\n    pthread_create(&cons_tid, NULL, consumer, NULL);\n\n    pthread_join(prod_tid, NULL);\n    pthread_join(cons_tid, NULL);\n\n    sem_destroy(&empty_sem);\n    sem_destroy(&full_sem);\n    sem_destroy(&mutex_sem);\n\n    printf(\"\\nProducer-Consumer completed successfully.\\n\");\n    return 0;\n}\n/* Compile: gcc -o pc producer_consumer.c -lpthread */"
+  },
+  "ipc-pipes": {
+    "title": "IPC - Pipes",
+    "category": "IPC Mechanisms",
+    "desc": "Inter-Process Communication using Pipes",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <string.h>\n\nint main() {\n    int pipefd[2];\n    pid_t pid;\n    char write_msg[] = \"Hello from parent via pipe!\";\n    char read_msg[100];\n\n    if (pipe(pipefd) == -1) { perror(\"pipe\"); exit(1); }\n\n    pid = fork();\n    if (pid < 0) { perror(\"fork\"); exit(1); }\n\n    if (pid > 0) {\n        // Parent: writer\n        close(pipefd[0]);  // close read end\n        write(pipefd[1], write_msg, strlen(write_msg)+1);\n        printf(\"Parent wrote: \\\"%s\\\"\\n\", write_msg);\n        close(pipefd[1]);\n        wait(NULL);\n    } else {\n        // Child: reader\n        close(pipefd[1]);  // close write end\n        read(pipefd[0], read_msg, sizeof(read_msg));\n        printf(\"Child read:   \\\"%s\\\"\\n\", read_msg);\n        close(pipefd[0]);\n    }\n    return 0;\n}"
+  },
+  "ipc-fifo": {
+    "title": "IPC - FIFOs",
+    "category": "IPC Mechanisms",
+    "desc": "Inter-Process Communication using Named Pipes (FIFOs)",
+    "code": "/* Run two terminals: first run reader, then run writer */\n/* OR compile with -DWRITER flag for writer process */\n\n#include <stdio.h>\n#include <stdlib.h>\n#include <fcntl.h>\n#include <unistd.h>\n#include <sys/stat.h>\n#include <string.h>\n\n#define FIFO_PATH \"/tmp/myfifo\"\n\n// READER process (default)\nvoid reader() {\n    mkfifo(FIFO_PATH, 0666);\n    printf(\"Reader waiting...\\n\");\n    int fd = open(FIFO_PATH, O_RDONLY);\n    char buf[256];\n    int n = read(fd, buf, sizeof(buf)-1);\n    buf[n] = '\\0';\n    printf(\"Reader received: \\\"%s\\\"\\n\", buf);\n    close(fd);\n    unlink(FIFO_PATH);\n}\n\n// WRITER process\nvoid writer() {\n    int fd = open(FIFO_PATH, O_WRONLY);\n    if (fd < 0) { perror(\"open FIFO\"); return; }\n    char msg[] = \"Hello via FIFO!\";\n    write(fd, msg, strlen(msg));\n    printf(\"Writer sent: \\\"%s\\\"\\n\", msg);\n    close(fd);\n}\n\nint main(int argc, char *argv[]) {\n    if (argc > 1 && strcmp(argv[1], \"write\") == 0)\n        writer();\n    else\n        reader();\n    return 0;\n}\n/* Usage:\n   Terminal 1: ./fifo         (reader, creates FIFO)\n   Terminal 2: ./fifo write   (writer)\n*/"
+  },
+  "ipc-msgqueue": {
+    "title": "IPC - Message Queues",
+    "category": "IPC Mechanisms",
+    "desc": "Inter-Process Communication using Message Queues",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <sys/ipc.h>\n#include <sys/msg.h>\n#include <unistd.h>\n\n#define MSG_KEY 1234\n\nstruct Message {\n    long msg_type;\n    char msg_text[100];\n};\n\nint main() {\n    int msgid;\n    struct Message msg;\n    pid_t pid;\n\n    msgid = msgget(MSG_KEY, IPC_CREAT | 0666);\n    if (msgid < 0) { perror(\"msgget\"); exit(1); }\n\n    pid = fork();\n    if (pid < 0) { perror(\"fork\"); exit(1); }\n\n    if (pid > 0) {\n        // Parent: sender\n        msg.msg_type = 1;\n        strcpy(msg.msg_text, \"Hello from parent via message queue!\");\n        msgsnd(msgid, &msg, sizeof(msg.msg_text), 0);\n        printf(\"Sent: \\\"%s\\\"\\n\", msg.msg_text);\n        wait(NULL);\n        msgctl(msgid, IPC_RMID, NULL);  // cleanup\n    } else {\n        // Child: receiver\n        sleep(1);\n        msgrcv(msgid, &msg, sizeof(msg.msg_text), 1, 0);\n        printf(\"Received: \\\"%s\\\"\\n\", msg.msg_text);\n    }\n    return 0;\n}"
+  },
+  "ipc-shmem": {
+    "title": "IPC - Shared Memory",
+    "category": "IPC Mechanisms",
+    "desc": "Inter-Process Communication using Shared Memory",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <sys/ipc.h>\n#include <sys/shm.h>\n#include <unistd.h>\n\n#define SHM_KEY  5678\n#define SHM_SIZE 1024\n\nint main() {\n    int shmid;\n    char *shm_ptr;\n    pid_t pid;\n\n    shmid = shmget(SHM_KEY, SHM_SIZE, IPC_CREAT | 0666);\n    if (shmid < 0) { perror(\"shmget\"); exit(1); }\n\n    pid = fork();\n    if (pid < 0) { perror(\"fork\"); exit(1); }\n\n    if (pid > 0) {\n        // Parent: writer\n        shm_ptr = shmat(shmid, NULL, 0);\n        strcpy(shm_ptr, \"Shared memory message from parent!\");\n        printf(\"Parent wrote: \\\"%s\\\"\\n\", shm_ptr);\n        shmdt(shm_ptr);\n        wait(NULL);\n        shmctl(shmid, IPC_RMID, NULL);  // cleanup\n    } else {\n        // Child: reader\n        sleep(1);\n        shm_ptr = shmat(shmid, NULL, 0);\n        printf(\"Child read:   \\\"%s\\\"\\n\", shm_ptr);\n        shmdt(shm_ptr);\n    }\n    return 0;\n}"
+  },
+  "memory-paging": {
+    "title": "Memory Management - Paging",
+    "category": "Memory Management",
+    "desc": "Simulate paging - logical to physical address translation",
+    "code": "#include <stdio.h>\n\n#define MAX_PAGES  16\n#define PAGE_SIZE  256   // bytes\n\nint page_table[MAX_PAGES];\n\nvoid initPageTable(int n) {\n    // Map each page to a frame (frame = page + offset for simulation)\n    for (int i = 0; i < n; i++)\n        page_table[i] = i + 5;  // frames start at 5\n    printf(\"Page Table:\\n\");\n    printf(\"Page No.\\tFrame No.\\n\");\n    for (int i = 0; i < n; i++)\n        printf(\"%d\\t\\t%d\\n\", i, page_table[i]);\n}\n\nvoid translateAddress(int logical, int num_pages) {\n    int page = logical / PAGE_SIZE;\n    int offset = logical % PAGE_SIZE;\n\n    if (page >= num_pages) {\n        printf(\"Logical Address %d -> PAGE FAULT (page %d not in table)\\n\", logical, page);\n        return;\n    }\n    int frame = page_table[page];\n    int physical = frame * PAGE_SIZE + offset;\n    printf(\"Logical: %d  -> Page: %d, Offset: %d -> Frame: %d -> Physical: %d\\n\",\n           logical, page, offset, frame, physical);\n}\n\nint main() {\n    int num_pages, addr, n;\n    printf(\"Enter number of pages: \");\n    scanf(\"%d\", &num_pages);\n    initPageTable(num_pages);\n\n    printf(\"\\nEnter number of logical addresses to translate: \");\n    scanf(\"%d\", &n);\n    printf(\"\\nAddress Translation:\\n\");\n    for (int i = 0; i < n; i++) {\n        printf(\"Enter logical address: \");\n        scanf(\"%d\", &addr);\n        translateAddress(addr, num_pages);\n    }\n    return 0;\n}"
+  },
+  "memory-segmentation": {
+    "title": "Memory Management - Segmentation",
+    "category": "Memory Management",
+    "desc": "Simulate segmentation - segment base and limit",
+    "code": "#include <stdio.h>\n\n#define MAX_SEG 10\n\nstruct Segment {\n    int seg_no, base, limit;\n    char name[20];\n};\n\nstruct Segment seg_table[MAX_SEG];\nint n;\n\nvoid printSegmentTable() {\n    printf(\"Segment Table:\\n\");\n    printf(\"Seg No.\\tName\\t\\tBase\\tLimit\\n\");\n    for (int i = 0; i < n; i++)\n        printf(\"%d\\t%-12s\\t%d\\t%d\\n\", seg_table[i].seg_no, seg_table[i].name,\n               seg_table[i].base, seg_table[i].limit);\n}\n\nvoid translateAddress(int seg, int offset) {\n    if (seg >= n || seg < 0) {\n        printf(\"Seg %d, Offset %d -> Invalid segment number!\\n\", seg, offset);\n        return;\n    }\n    if (offset >= seg_table[seg].limit) {\n        printf(\"Seg %d, Offset %d -> SEGMENTATION FAULT (offset >= limit %d)\\n\",\n               seg, offset, seg_table[seg].limit);\n        return;\n    }\n    int physical = seg_table[seg].base + offset;\n    printf(\"Seg %d, Offset %d -> Physical Address: %d  (base=%d)\\n\",\n           seg, offset, physical, seg_table[seg].base);\n}\n\nint main() {\n    printf(\"Enter number of segments: \");\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        seg_table[i].seg_no = i;\n        printf(\"Enter name, base, and limit for segment %d: \", i);\n        scanf(\"%s %d %d\", seg_table[i].name, &seg_table[i].base, &seg_table[i].limit);\n    }\n    printSegmentTable();\n\n    int q, seg, off;\n    printf(\"\\nEnter number of address translations: \");\n    scanf(\"%d\", &q);\n    for (int i = 0; i < q; i++) {\n        printf(\"Enter segment number and offset: \");\n        scanf(\"%d %d\", &seg, &off);\n        translateAddress(seg, off);\n    }\n    return 0;\n}"
+  },
+  "page-fcfs": {
+    "title": "Page Replacement - FCFS",
+    "category": "Page Replacement",
+    "desc": "First-In First-Out (FIFO) page replacement",
+    "code": "#include <stdio.h>\n\n#define MAX_FRAMES 10\n\nint frames[MAX_FRAMES], n;\n\nint findPage(int page) {\n    for (int i = 0; i < n; i++)\n        if (frames[i] == page) return i;\n    return -1;\n}\n\nvoid fifoReplace(int pages[], int total) {\n    int faults = 0, ptr = 0, count = 0;\n    for (int i = 0; i < n; i++) frames[i] = -1;\n\n    printf(\"Ref\\t\");\n    for (int i = 0; i < n; i++) printf(\"F%d\\t\", i);\n    printf(\"Fault?\\n\");\n\n    for (int i = 0; i < total; i++) {\n        int fault = 0;\n        if (findPage(pages[i]) == -1) {\n            frames[ptr] = pages[i];\n            ptr = (ptr + 1) % n;\n            fault = 1; faults++;\n        }\n        printf(\"%d\\t\", pages[i]);\n        for (int j = 0; j < n; j++)\n            frames[j] == -1 ? printf(\"-\\t\") : printf(\"%d\\t\", frames[j]);\n        printf(\"%s\\n\", fault ? \"YES\" : \"\");\n    }\n    printf(\"\\nTotal Page Faults (FIFO): %d\\n\", faults);\n}\n\nint main() {\n    printf(\"Enter number of frames: \"); scanf(\"%d\", &n);\n    int total;\n    printf(\"Enter number of reference pages: \"); scanf(\"%d\", &total);\n    int pages[total];\n    printf(\"Enter page reference string: \");\n    for (int i = 0; i < total; i++) scanf(\"%d\", &pages[i]);\n    fifoReplace(pages, total);\n    return 0;\n}"
+  },
+  "page-lru": {
+    "title": "Page Replacement - LRU",
+    "category": "Page Replacement",
+    "desc": "Least Recently Used page replacement",
+    "code": "#include <stdio.h>\n\n#define MAX_FRAMES 10\n\nint frames[MAX_FRAMES], n;\n\nint findPage(int page) {\n    for (int i = 0; i < n; i++)\n        if (frames[i] == page) return i;\n    return -1;\n}\n\nvoid lruReplace(int pages[], int total) {\n    int faults = 0;\n    int last_used[MAX_FRAMES];\n    for (int i = 0; i < n; i++) { frames[i] = -1; last_used[i] = -1; }\n\n    printf(\"Ref\\t\");\n    for (int i = 0; i < n; i++) printf(\"F%d\\t\", i);\n    printf(\"Fault?\\n\");\n\n    for (int i = 0; i < total; i++) {\n        int pos = findPage(pages[i]);\n        if (pos == -1) {\n            // Find LRU frame (lowest last_used or empty)\n            int lru = 0;\n            for (int j = 1; j < n; j++)\n                if (last_used[j] < last_used[lru]) lru = j;\n            frames[lru] = pages[i];\n            last_used[lru] = i;\n            faults++;\n            printf(\"%d\\t\", pages[i]);\n            for (int j = 0; j < n; j++) frames[j]==-1 ? printf(\"-\\t\") : printf(\"%d\\t\", frames[j]);\n            printf(\"YES\\n\");\n        } else {\n            last_used[pos] = i;\n            printf(\"%d\\t\", pages[i]);\n            for (int j = 0; j < n; j++) frames[j]==-1 ? printf(\"-\\t\") : printf(\"%d\\t\", frames[j]);\n            printf(\"\\n\");\n        }\n    }\n    printf(\"\\nTotal Page Faults (LRU): %d\\n\", faults);\n}\n\nint main() {\n    printf(\"Enter number of frames: \"); scanf(\"%d\", &n);\n    int total;\n    printf(\"Enter number of reference pages: \"); scanf(\"%d\", &total);\n    int pages[total];\n    printf(\"Enter page reference string: \");\n    for (int i = 0; i < total; i++) scanf(\"%d\", &pages[i]);\n    lruReplace(pages, total);\n    return 0;\n}"
+  },
+  "page-optimal": {
+    "title": "Page Replacement - Optimal",
+    "category": "Page Replacement",
+    "desc": "Optimal page replacement (Belady's algorithm)",
+    "code": "#include <stdio.h>\n\n#define MAX_FRAMES 10\n#define INF 99999\n\nint frames[MAX_FRAMES], n;\n\nint findPage(int page) {\n    for (int i = 0; i < n; i++)\n        if (frames[i] == page) return i;\n    return -1;\n}\n\nint nextUse(int pages[], int total, int current, int page) {\n    for (int i = current+1; i < total; i++)\n        if (pages[i] == page) return i;\n    return INF;\n}\n\nvoid optimalReplace(int pages[], int total) {\n    int faults = 0;\n    for (int i = 0; i < n; i++) frames[i] = -1;\n\n    printf(\"Ref\\t\");\n    for (int i = 0; i < n; i++) printf(\"F%d\\t\", i);\n    printf(\"Fault?\\n\");\n\n    for (int i = 0; i < total; i++) {\n        if (findPage(pages[i]) != -1) {\n            printf(\"%d\\t\", pages[i]);\n            for (int j = 0; j < n; j++) frames[j]==-1 ? printf(\"-\\t\") : printf(\"%d\\t\", frames[j]);\n            printf(\"\\n\");\n            continue;\n        }\n        faults++;\n        // Check for empty frame\n        int empty = -1;\n        for (int j = 0; j < n; j++) if (frames[j] == -1) { empty = j; break; }\n\n        if (empty != -1) {\n            frames[empty] = pages[i];\n        } else {\n            // Find frame with farthest future use\n            int far = 0;\n            int far_use = nextUse(pages, total, i, frames[0]);\n            for (int j = 1; j < n; j++) {\n                int use = nextUse(pages, total, i, frames[j]);\n                if (use > far_use) { far_use = use; far = j; }\n            }\n            frames[far] = pages[i];\n        }\n\n        printf(\"%d\\t\", pages[i]);\n        for (int j = 0; j < n; j++) frames[j]==-1 ? printf(\"-\\t\") : printf(\"%d\\t\", frames[j]);\n        printf(\"YES\\n\");\n    }\n    printf(\"\\nTotal Page Faults (Optimal): %d\\n\", faults);\n}\n\nint main() {\n    printf(\"Enter number of frames: \"); scanf(\"%d\", &n);\n    int total;\n    printf(\"Enter number of reference pages: \"); scanf(\"%d\", &total);\n    int pages[total];\n    printf(\"Enter page reference string: \");\n    for (int i = 0; i < total; i++) scanf(\"%d\", &pages[i]);\n    optimalReplace(pages, total);\n    return 0;\n}"
+  }
+};
+
+let currentKey = null;
+let isDark = true;
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function syntaxHighlight(code) {
+  const lines = code.split('\n');
+  return lines.map((line, i) => {
+    let h = escHtml(line);
+    // Comments
+    h = h.replace(/(\/\/[^\n]*)$/g, '<span class="cm">$1</span>');
+    h = h.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="cm">$1</span>');
+    // Preprocessor
+    h = h.replace(/^(#\w+[^\n]*)/g, '<span class="pp">$1</span>');
+    // String/char literals
+    h = h.replace(/(&quot;[^&quot;]*&quot;)/g, '<span class="st">$1</span>');
+    // Keywords
+    const kws = ['int','char','float','double','void','return','if','else','for','while','do','struct','typedef','include','define','sizeof','printf','scanf','NULL','break','continue','switch','case','default','static','const','long','short','unsigned','signed','auto','register','extern','goto','enum','union'];
+    kws.forEach(kw => {
+      h = h.replace(new RegExp('\\b(' + kw + ')\\b','g'), '<span class="kw">$1</span>');
+    });
+    // Numbers
+    h = h.replace(/\b(\d+)\b/g, '<span class="nm">$1</span>');
+    const lineNum = '<span class="line-num">' + (i+1) + '</span>';
+    return lineNum + h;
+  }).join('\n');
+}
+
+function selectProgram(key) {
+  currentKey = key;
+  const p = PROGRAMS[key];
+
+  // Update active button
+  document.querySelectorAll('.prog-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`[data-key="${key}"]`);
+  if (btn) btn.classList.add('active');
+
+  const area = document.getElementById('codeArea');
+  area.innerHTML = `
+    <div class="prog-header">
+      <div class="prog-header-left">
+        <div class="prog-title">${p.title}</div>
+        <div class="prog-desc">${p.desc}</div>
+      </div>
+      <div class="header-actions">
+        <button class="copy-btn" id="copyBtn" onclick="copyCode('${key}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy Code
+        </button>
+      </div>
+    </div>
+    <div class="code-wrapper">
+      <pre><code>${syntaxHighlight(p.code)}</code></pre>
+    </div>
+  `;
+}
+
+function copyCode(key) {
+  const code = PROGRAMS[key].code;
+  navigator.clipboard.writeText(code).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Code`;
+    }, 2000);
+  });
+}
+
+function handleSearch(q) {
+  q = q.toLowerCase().trim();
+  let count = 0;
+  document.querySelectorAll('.prog-btn').forEach(btn => {
+    const key = btn.dataset.key;
+    const p = PROGRAMS[key];
+    const match = !q || 
+      p.title.toLowerCase().includes(q) || 
+      p.category.toLowerCase().includes(q) ||
+      p.desc.toLowerCase().includes(q) ||
+      key.toLowerCase().includes(q);
+    btn.classList.toggle('hidden', !match);
+    if (match) count++;
+  });
+  // Show/hide category labels
+  document.querySelectorAll('.cat-group').forEach(grp => {
+    const visible = grp.querySelectorAll('.prog-btn:not(.hidden)').length > 0;
+    grp.style.display = visible ? '' : 'none';
+  });
+  document.getElementById('noResults').style.display = count === 0 ? 'block' : 'none';
+  document.getElementById('progCount').textContent = count + ' program' + (count !== 1 ? 's' : '');
+}
+
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('themeBtn').innerHTML = isDark
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+}
+
+// Select first program by default
+selectProgram('cpu-fcfs');
+</script>
+</body>
+</html>
